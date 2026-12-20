@@ -411,7 +411,7 @@ def parse_line(
         # from coordinates or fall back to an arbitrary text field.
         if elements is None:
             return bad("set needs the current accessibility element table")
-        pair = re.match(r"""^(["'])(.*?)\\1\\s+(["'])(.*?)\\3\\s*$""", rest, re.S)
+        pair = re.match(r"""^(["'])(.*?)\1\s+(["'])(.*?)\3\s*$""", rest, re.S)
         if not pair:
             return bad('set needs a quoted field label and value: set "Start time" "4:00 PM"')
         target, value = pair.group(2), pair.group(4)
