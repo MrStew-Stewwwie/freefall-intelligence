@@ -342,6 +342,8 @@ def _element_line(verb: str, verb_raw: str, verb_word: str, rest: str, raw: str,
         return bad(f"no element #{n} in the table")
     if kind not in {"el_focus", "el_point"} and el.get("enabled") is False:
         return bad(f"element #{n} is disabled")
+    if kind == "el_type" and el.get("editable") is False:
+        return bad(f"element #{n} is not editable; choose an editable field from the accessibility table")
     args: dict[str, Any] = {"el": n, "element": el, "table": getattr(elements, "table", None)}
     if kind == "el_point":
         args["label"] = label or element_name(el)[:MAX_LABEL_CHARS]
