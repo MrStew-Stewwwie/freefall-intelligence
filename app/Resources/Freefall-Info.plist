@@ -7,7 +7,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Freefall Intelligence</string>
 	<key>CFBundleExecutable</key>
-	<string>Freefall Intelligence</string>
+	<string>Freefall</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
