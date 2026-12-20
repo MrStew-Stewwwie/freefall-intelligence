@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install Freefall Intelligence, the open-source voice and screen agent, in one line:
 #
-#   curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
+#   curl -fsSL https://MrStew-Stewwwie.github.io/freefall-intelligence/install.sh | sh
 #
 # macOS 14+: downloads Freefall-Intelligence-macOS.dmg from the latest release of
 # https://github.com/MrStew-Stewwwie/freefall-intelligence, checks it against SHA256SUMS from the same release, copies
@@ -20,7 +20,7 @@
 #   FREEFALL_OS, FREEFALL_ARCH   override uname (tests)
 set -eu
 
-REPO='walidboulanouar/freefall'
+REPO='MrStew-Stewwwie/freefall-intelligence'
 DMG_NAME=Freefall-Intelligence-macOS.dmg
 APPIMAGE_NAME=Freefall-linux-x86_64.AppImage
 MSI_NAME=Freefall-windows-x64.msi
