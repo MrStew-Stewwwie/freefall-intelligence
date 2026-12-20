@@ -2,32 +2,32 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="assets/freefall-logo-light.png">
-    <img src="assets/freefall-logo-light.png" alt="Freefall" width="320">
+    <img src="assets/freefall-logo-light.png" alt="Freefall Intelligence" width="320">
   </picture>
 </h1>
 
 <p align="center">
-  <a href="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml"><img src="https://github.com/walidboulanouar/freefall/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/MrStew-Stewwwie/freefall-intelligence/actions/workflows/ci.yml"><img src="https://github.com/MrStew-Stewwwie/freefall-intelligence/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Windows-preview-0078D4" alt="Windows preview">
   <img src="https://img.shields.io/badge/Linux-preview-555555" alt="Linux preview">
 </p>
 
-<p align="center"><b>The #1 open-source alternative to OpenAI Skydive. Talk, it clicks.</b></p>
+<p align="center"><b>Freefall Intelligence — a voice and screen agent. Talk, it clicks.</b></p>
 
 <p align="center">
   <img src="assets/freefall-hook-talk-small.gif" alt="Freefall in motion: you say what you want, and the Freefall companion flies to the right spot on screen and does it." width="420">
 </p>
 
-Freefall is a voice and screen agent for Mac, Windows and Linux (Windows and Linux in preview) that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
+Freefall Intelligence is a voice and screen agent for Mac, Windows and Linux (Windows and Linux in preview) that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
 
 ## Install
 
-Version 0.3.0 (17 Dec 2026) ships for Mac, Windows and Linux. Mac: macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/walidboulanouar/freefall/releases/latest).
+This fork retains the upstream installer and build pipeline. The native macOS app targets macOS 14+ on Apple silicon; Windows and Linux clients remain preview builds. Downloadable packages will appear on this repository’s [releases page](https://github.com/MrStew-Stewwwie/freefall-intelligence/releases) when a release has been built and published.
 
 <p>
-  <a href="https://github.com/walidboulanouar/freefall/releases/latest/download/Freefall-macOS.dmg"><img src="https://img.shields.io/badge/Download-Freefall%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download Freefall for macOS (DMG)"></a>
+  <a href="https://github.com/MrStew-Stewwwie/freefall-intelligence/releases/latest/download/Freefall-macOS.dmg"><img src="https://img.shields.io/badge/Download-Freefall%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download Freefall for macOS (DMG)"></a>
 </p>
 
 <p align="center">
@@ -42,51 +42,51 @@ Version 0.3.0 (17 Dec 2026) ships for Mac, Windows and Linux. Mac: macOS 14 or l
   <a href="https://github.com/loootai/looot">Star looot on GitHub</a>
 </p>
 
-One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
+Install from this repository in Terminal (builds the Python brain and native macOS app):
 
 ```bash
-curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && scripts/install.sh --open
 ```
 
-Homebrew is not published yet. Use the one-line installer or the DMG above.
+This uses the original project's pinned-dependency, local virtual-environment and native Swift bundling approach.
 
 From source (needs the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-git clone https://github.com/walidboulanouar/freefall && cd freefall
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall
 make app                      # Python brain in .venv + Freefall.app, one command
-open app/build/Freefall.app
+open "app/build/Freefall Intelligence.app"
 ```
 
-**First open of the DMG.** Freefall is not signed with an Apple Developer ID yet, so macOS blocks the first open:
+**First open of the DMG.** Freefall Intelligence is not signed with an Apple Developer ID yet, so macOS blocks the first open:
 
-1. Drag Freefall to Applications and open it once. macOS says it cannot check it.
+1. Drag Freefall Intelligence to Applications and open it once. macOS says it cannot check it.
 2. Open System Settings > Privacy & Security and click **Open Anyway** (on macOS 14 you can instead right-click the app and choose **Open**).
 
-Once is enough. The one-line installer skips this step: it checks the download against the release's `SHA256SUMS` first and only then clears the quarantine flag on Freefall.app.
+Once is enough. The one-line installer skips this step: it checks the download against the release's `SHA256SUMS` first and only then clears the quarantine flag on Freefall Intelligence.app.
 
-The app starts its own brain. Before you pick anything, **See it work first** on the first page runs "scroll down" as a dry run: no model, no key, no permission; nothing is captured and nothing leaves your Mac. Onboarding then asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Freefall plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
+Freefall Intelligence starts its own brain. Before you pick anything, **See it work first** on the first page runs "scroll down" as a dry run: no model, no key, no permission; nothing is captured and nothing leaves your Mac. Onboarding then asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Freefall plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
 
 ### Install with an AI agent
 
-You can ask an AI coding agent to install Freefall. The agent can download and build it; only you can grant macOS permissions, and they must go to **Freefall**, not to the agent's terminal or editor. A permission granted to Terminal, iTerm, Ghostty, Cursor or VS Code does nothing for Freefall.app.
+You can ask an AI coding agent to install Freefall Intelligence. The agent can download and build it; only you can grant macOS permissions, and they must go to **Freefall**, not to the agent's terminal or editor. A permission granted to Terminal, iTerm, Ghostty, Cursor or VS Code does nothing for Freefall Intelligence.app.
 
 Steps for the agent:
 
 ```bash
-curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh      # checks the SHA-256, installs Freefall.app, opens it
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && scripts/install.sh --open      # checks the SHA-256, installs Freefall Intelligence.app, opens it
 # or, from source:
-git clone https://github.com/walidboulanouar/freefall && cd freefall && make app && open app/build/Freefall.app
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall && make app && open "app/build/Freefall Intelligence.app"
 ```
 
-Steps for you, in the Freefall window that opens:
+Steps for you, in the Freefall Intelligence window that opens:
 
 1. Pick a model and paste its key, or pick **Demo** (no key) or **Local** (Ollama on this Mac).
 2. Read what is sent and to whom, and accept.
-3. Turn on **Freefall** under System Settings > Privacy & Security > Screen & System Audio Recording, then Accessibility (on macOS 27.3 and later this page is called System & App Protection Override), then Microphone. After Screen Recording, choose **Quit & Reopen**.
+3. Turn on **Freefall Intelligence** under System Settings > Privacy & Security > Screen & System Audio Recording, then Accessibility (on macOS 27.3 and later this page is called System & App Protection Override), then Microphone. After Screen Recording, choose **Quit & Reopen**.
 4. Hold the talk shortcut (⌃Space by default) and speak, or click the menu bar icon and type.
 
-Then the agent checks what Freefall.app itself is missing:
+Then the agent checks what Freefall Intelligence.app itself is missing:
 
 ```bash
 cat ~/Library/Application\ Support/Freefall/readiness.json   # an empty problems list when ready
@@ -553,7 +553,7 @@ Replace the example URL with your gateway URL; for a gateway on another host, us
 
 **The app says it cannot find its brain.** Run `make app` in the Freefall folder (it records where the brain lives), then click Retry. `make doctor` explains anything else that is missing.
 
-**Windows or Linux?** Yes, in preview. Next to the Mac app, v0.3.0 ships a Windows installer (an MSI, not signed yet) and a Linux AppImage (X11 and Wayland), on the [releases page](https://github.com/walidboulanouar/freefall/releases/latest). On both, nothing is captured or sent before you agree to the services named. Both still need more testing on real machines, so expect rough edges and please report what you find.
+**Windows or Linux?** Yes, in preview. Next to the Mac app, v0.3.0 ships a Windows installer (an MSI, not signed yet) and a Linux AppImage (X11 and Wayland), on the [releases page](https://github.com/MrStew-Stewwwie/freefall-intelligence/releases/latest). On both, nothing is captured or sent before you agree to the services named. Both still need more testing on real machines, so expect rough edges and please report what you find.
 
 <a id="intel-mac"></a>**Intel Mac?** Not supported, and not tested; Freefall says so plainly instead of failing. `Freefall-macOS.dmg` is built for Apple silicon only. A source install (`make app`) stops at the `cryptography` package: since version 49 it ships no ready-made wheel for Intel Macs, so pip builds it, which needs a Rust toolchain and OpenSSL 3 (macOS only has LibreSSL). Freefall does not pin an older `cryptography` because those versions have known security advisories. To try anyway, at your own risk: install Rust with [rustup](https://rustup.rs) and OpenSSL 3 (for example Homebrew's `openssl@3` formula), then run `export OPENSSL_DIR="$(brew --prefix openssl@3)"` and `make app` (the [cryptography install docs](https://cryptography.io/en/latest/installation/#building-cryptography-on-macos) have the details). Other parts may still not work on an Intel Mac.
 
