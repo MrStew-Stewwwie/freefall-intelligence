@@ -4,7 +4,7 @@
 import Foundation
 import PackageDescription
 
-let v5: [SwiftSetting] = [.swiftLanguageVersion(.v5)]
+let v5: [SwiftSetting] = [.unsafeFlags(["-swift-version", "5"])]
 
 // With Command Line Tools only, swift-testing's Testing.framework lives outside
 // the default search path. Add it only when xcode-select points at Command Line
