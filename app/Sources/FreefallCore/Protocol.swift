@@ -263,6 +263,8 @@ public struct AXElementInfo: Codable, Equatable, Sendable {
     public var n: Int?
     /// false when the element is disabled (`ax.elements` only; omitted when enabled).
     public var enabled: Bool?
+    /// Whether a text control's AXValue can be edited; nil for non-text controls.
+    public var editable: Bool?
     /// AX help text (tooltip): the name of many icon buttons.
     public var help: String?
     /// For an element with no name: its nearest named ancestor (not a window).
@@ -272,11 +274,12 @@ public struct AXElementInfo: Codable, Equatable, Sendable {
     /// The open menu, popover, sheet or dialog it sits in (`ElementContext.layer`), on top of the app.
     public var layer: String?
     public init(role: String, title: String? = nil, label: String? = nil, placeholder: String? = nil, id: String? = nil, value: String? = nil,
-                x: Int, y: Int, w: Int, h: Int, n: Int? = nil, enabled: Bool? = nil,
+                x: Int, y: Int, w: Int, h: Int, n: Int? = nil, enabled: Bool? = nil, editable: Bool? = nil,
                 help: String? = nil, ancestor: String? = nil, dialog: String? = nil, layer: String? = nil) {
         self.n = n
         self.layer = layer
         self.enabled = enabled
+        self.editable = editable
         self.help = help
         self.ancestor = ancestor
         self.dialog = dialog
