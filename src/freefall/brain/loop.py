@@ -1501,9 +1501,18 @@ class Brain:
                     return
         semantic_verification = None
         if res.error is None and isinstance(cmd.args.get("semantic_target"), str):
-            semantic_verification = "unverified" if self.cfg.dry_run else await self._verify_semantic_edit(cmd, res.posted_t, res.posted_client_t)
+            if self.cfg.dry_run:
+                semantic_verification = "unverified"
+            else:
+                semantic_verification = await self._verify_semantic_edit(
+                    cmd, res.posted_t, res.posted_client_t
+                )
             if self.cfg.dry_run:
                 self.feedback.append("Dry run simulated the semantic edit; no real property change was made or verified.")
+            elif semantic_verification in {"mismatch", "unverified"}:
+                # Do not let already-streamed dependent commands continue after
+                # a property edit that could not be confirmed from fresh AX state.
+                self.killswitch.trigger(f"semantic property verification {semantic_verification}")
         timing.dispatched_t = res.posted_t if res.posted_t is not None else self.clock.now()
         if moves_focus(cmd):
             self._note_focus_moved()
