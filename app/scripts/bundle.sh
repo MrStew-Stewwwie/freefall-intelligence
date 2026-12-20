@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build Freefall.app and FixtureApp.app into app/build/.
+# Build Freefall Intelligence.app and FixtureApp.app into app/build/.
 #
 #   scripts/bundle.sh                  release build, ad-hoc signature
 #   FREEFALL_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
@@ -130,8 +130,8 @@ make_app() {
 }
 
 mkdir -p "$OUT"
-make_app "Freefall Intelligence" Freefall FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
-make_app "FixtureApp" FixtureApp FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
+make_app "Freefall Intelligence" Freefall Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
+make_app "FixtureApp" FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
 # Headless client next to the apps, same signature.
 cp "$BIN/freefall-client" "$OUT/freefall-client"
 if [ -n "$SIGN_ID" ]; then
