@@ -87,7 +87,7 @@ def rank_targets(
                 score = max(score, 100)
                 reasons.append("exact target label")
             elif wanted and (wanted in label or label in wanted):
-                score = max(score, 60)
+                score = max(score, 35)
                 reasons.append("partial target label")
         if prop and any(prop in label for label in labels):
             score += 15
