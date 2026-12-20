@@ -49,9 +49,11 @@ This uses the original project's pinned-dependency, local virtual-environment an
 From source (needs the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall
+# If you have not cloned it already:
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence
+cd freefall-intelligence
 make app                      # Python brain in .venv + Freefall Intelligence.app
-open "app/build/Freefall Intelligence.app"
+make open                     # launch the app
 ```
 
 **First open of the DMG.** Freefall Intelligence is not signed with an Apple Developer ID yet, so macOS blocks the first open:
@@ -70,9 +72,9 @@ You can ask an AI coding agent to install Freefall Intelligence. The agent can b
 Steps for the agent:
 
 ```bash
-git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && scripts/install.sh --open      # checks the SHA-256, installs Freefall Intelligence.app, opens it
-# or, from source:
-git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && make app && open "app/build/Freefall Intelligence.app"
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence
+cd freefall-intelligence
+scripts/install.sh --open
 ```
 
 Steps for you, in the Freefall Intelligence window that opens:
