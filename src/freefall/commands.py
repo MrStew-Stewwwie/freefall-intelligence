@@ -344,6 +344,10 @@ def _element_line(verb: str, verb_raw: str, verb_word: str, rest: str, raw: str,
         return bad(f"element #{n} is disabled")
     if kind == "el_type" and el.get("editable") is False:
         return bad(f"element #{n} is not editable; choose an editable field from the accessibility table")
+    if kind == "el_type":
+        text_roles = {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox", "textfield", "textarea", "searchfield", "combobox", "field"}
+        if el.get("editable") is not True and str(el.get("role", "")).casefold() not in text_roles:
+            return bad(f"element #{n} is not a recognized text-entry control; choose an editable field from the accessibility table")
     args: dict[str, Any] = {"el": n, "element": el, "table": getattr(elements, "table", None)}
     if kind == "el_point":
         args["label"] = label or element_name(el)[:MAX_LABEL_CHARS]
