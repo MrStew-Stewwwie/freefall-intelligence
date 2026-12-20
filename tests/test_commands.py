@@ -90,3 +90,16 @@ def test_code_fences_and_flush():
     out = parse_all(text)
     assert [c.verb for c in out] == ["click", "press", "done"]
     assert [c.index for c in out] == [0, 1, 2]
+
+
+def test_element_typing_requires_a_recognized_editable_control():
+    elements = {
+        1: {"n": 1, "role": "AXStaticText", "title": "Start time"},
+        2: {"n": 2, "role": "AXTextField", "title": "Start time", "editable": False},
+        3: {"n": 3, "role": "AXTextField", "title": "Start time"},
+        4: {"n": 4, "role": "AXCustomControl", "title": "Start time", "editable": True},
+    }
+    assert isinstance(parse_line('type #1 "4:00 PM"', elements=elements), Rejected)
+    assert isinstance(parse_line('type #2 "4:00 PM"', elements=elements), Rejected)
+    assert isinstance(parse_line('type #3 "4:00 PM"', elements=elements), Command)
+    assert isinstance(parse_line('type #4 "4:00 PM"', elements=elements), Command)
