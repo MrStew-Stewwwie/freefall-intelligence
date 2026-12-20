@@ -65,6 +65,7 @@ VERBS = {
     "open",
     "ink",
     "copy",
+    "set",
 } | INK_VERBS
 VERB_ALIASES = {
     "doubleclick": "double",
@@ -342,6 +343,12 @@ def _element_line(verb: str, verb_raw: str, verb_word: str, rest: str, raw: str,
         return bad(f"no element #{n} in the table")
     if kind not in {"el_focus", "el_point"} and el.get("enabled") is False:
         return bad(f"element #{n} is disabled")
+    if kind == "el_type" and el.get("editable") is False:
+        return bad(f"element #{n} is not editable; choose an editable field from the accessibility table")
+    if kind == "el_type":
+        text_roles = {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox", "textfield", "textarea", "searchfield", "combobox", "field"}
+        if el.get("editable") is not True and str(el.get("role", "")).casefold() not in text_roles:
+            return bad(f"element #{n} is not a recognized text-entry control; choose an editable field from the accessibility table")
     args: dict[str, Any] = {"el": n, "element": el, "table": getattr(elements, "table", None)}
     if kind == "el_point":
         args["label"] = label or element_name(el)[:MAX_LABEL_CHARS]
@@ -397,6 +404,41 @@ def parse_line(
 
     if verb == "focus" or (verb in {"press", "click", "type", "point"} and rest.startswith("#")):
         return _element_line(verb, verb_raw, m.group(1), rest, raw, index, elements)
+
+    if verb == "set":
+        # Semantic property edit: set "Start time" "4:00 PM".
+        # Resolve only against this turn's accessibility table; never guess
+        # from coordinates or fall back to an arbitrary text field.
+        if elements is None:
+            return bad("set needs the current accessibility element table")
+        pair = re.match(r"""^(["'])(.*?)\1\s+(["'])(.*?)\3\s*$""", rest, re.S)
+        if not pair:
+            return bad('set needs a quoted field label and value: set "Start time" "4:00 PM"')
+        target, value = pair.group(2), pair.group(4)
+        if not target.strip() or not value:
+            return bad("set needs a non-empty field label and value")
+        if len(value) > MAX_TYPE_CHARS:
+            return bad(f"set value longer than {MAX_TYPE_CHARS} chars")
+        from .brain.verification import rank_targets, unique_best_target
+        matches = rank_targets(elements.elements.values(), target=target, property_name=target)
+        best = unique_best_target(matches)
+        if best is None:
+            return bad(f'no unique, clearly editable field matches "{target}"; inspect the accessibility table and ask if ambiguous')
+        el = best.element
+        n = el.get("n")
+        if not isinstance(n, int):
+            # ElementTable values do not carry n; recover the id by identity.
+            n = next((key for key, candidate in elements.elements.items() if candidate is el), None)
+        if n is None:
+            return bad("could not resolve the semantic field id")
+        if el.get("enabled") is False:
+            return bad(f'field "{target}" is disabled')
+        if el.get("editable") is False:
+            return bad(f'field "{target}" is not editable')
+        line = f"type #{n} {quote(value)}"
+        return Command("el_type", {"el": n, "element": el, "table": elements.table, "text": value,
+                              "semantic_target": target, "semantic_property": target,
+                              "expected_value": value}, line, index, source=raw)
 
     if verb == "point" and re.match(_NUM, rest):
         # Guide mode: show a place (the pointer overlay flies there with a label).

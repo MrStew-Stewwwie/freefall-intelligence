@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build Freefall.app and FixtureApp.app into app/build/.
+# Build Freefall Intelligence.app and FixtureApp.app into app/build/.
 #
 #   scripts/bundle.sh                  release build, ad-hoc signature
 #   FREEFALL_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
@@ -105,16 +105,16 @@ swift build -c "$CONFIG" --product freefall-client
 BIN="$(swift build -c "$CONFIG" --show-bin-path)"
 
 make_app() {
-  name="$1"; exe="$2"; plist="$3"; ents="$4"; icon="${5:-}"
+  name="$1"; exe="$2"; plist="$3"; ents="$4"; icon="${5:-}"; bundle_exe="${6:-$exe}"
   app="$OUT/$name.app"
   rm -rf "$app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  cp "$BIN/$exe" "$app/Contents/MacOS/$name"
+  cp "$BIN/$exe" "$app/Contents/MacOS/$bundle_exe"
   cp "$plist" "$app/Contents/Info.plist"
   if [ -n "$icon" ]; then
     cp "$icon" "$app/Contents/Resources/$(basename "$icon")"
   fi
-  if [ "$name" = Freefall ]; then
+  if [ "$bundle_exe" = Freefall ]; then
     # The benchmark's model picks (best overall, best value, best local per
     # provider), read by the app for its defaults and the Models page.
     cp ../src/freefall/model_picks.json "$app/Contents/Resources/model_picks.json"
@@ -130,7 +130,7 @@ make_app() {
 }
 
 mkdir -p "$OUT"
-make_app "Freefall" FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
+make_app "Freefall Intelligence" FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns Freefall
 make_app "FixtureApp" FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
 # Headless client next to the apps, same signature.
 cp "$BIN/freefall-client" "$OUT/freefall-client"
@@ -140,8 +140,8 @@ else
   codesign --force --options runtime --sign - "$OUT/freefall-client"
 fi
 
-plutil -lint "$OUT/Freefall.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
-echo "==> done: $OUT/Freefall.app $OUT/FixtureApp.app $OUT/freefall-client"
+plutil -lint "$OUT/Freefall Intelligence.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
+echo "==> done: $OUT/Freefall Intelligence.app $OUT/FixtureApp.app $OUT/freefall-client"
 if [ -z "$SIGN_ID" ]; then
   echo "    signing: ad hoc. Each rebuild drops macOS permissions (Screen Recording, Accessibility, Microphone)."
   echo "    make app signs with a stable identity so they stay; FREEFALL_SIGN_ID signs with a Developer ID (docs/app.md)."

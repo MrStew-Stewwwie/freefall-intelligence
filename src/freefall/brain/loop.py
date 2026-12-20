@@ -644,6 +644,32 @@ class Brain:
         self.hints.append(f"User most likely means: {answers[0].choice}{where}")
         self.print(f"target -> {answers[0].choice}{where}")
 
+    async def _verify_semantic_edit(self, cmd: Command, posted_t: float | None, posted_client_t: float | None) -> str:
+        """Verify a semantic field edit using a fresh post-action AX table."""
+        target = cmd.args.get("semantic_target")
+        expected = cmd.args.get("expected_value")
+        if not isinstance(target, str) or not isinstance(expected, str) or self.elements is None or posted_t is None:
+            self.feedback.append("Semantic edit was sent, but its result is unverified: no readable target or accessibility reader.")
+            return "unverified"
+        changed = await self.ring.wait_change_after(posted_t, self.cfg.app_response_timeout_s, client_t=posted_client_t)
+        if changed is None:
+            self.feedback.append(f'No fresh screen change followed the edit to "{target}"; the value is unverified.')
+            return "unverified"
+        table = await self.elements.wait_for(changed.seq, changed.width, changed.height, timeout=0.5)
+        if table is None or table.frame_seq < changed.seq:
+            self.feedback.append(f'No fresh accessibility values were available to verify "{target}".')
+            return "unverified"
+        from .verification import rank_targets, unique_best_target, verify_property
+        match = unique_best_target(rank_targets(table.elements.values(), target=target, property_name=target))
+        if match is None:
+            self.feedback.append(f'Could not uniquely re-identify "{target}" after the edit; the value is unverified.')
+            return "unverified"
+        actual = match.element.get("value")
+        if not verify_property(expected, actual, property_name=target):
+            self.feedback.append(f'Verification failed for "{target}": the read-back value did not match the requested value.')
+            return "mismatch"
+        self.feedback.append(f'Verified "{target}" by reading back the requested value.')
+        return "verified"
     # ---------------------------------------------------------------- dispatch
     def refuses(self, cmd: Command) -> bool:
         """Guide mode never acts: True for every line it does not allow.
@@ -1473,6 +1499,20 @@ class Brain:
                 if res.error == STOPPED_BEFORE_SEND:
                     self._skip_stopped(cmd, timing, held)
                     return
+        semantic_verification = None
+        if res.error is None and isinstance(cmd.args.get("semantic_target"), str):
+            if self.cfg.dry_run:
+                semantic_verification = "unverified"
+            else:
+                semantic_verification = await self._verify_semantic_edit(
+                    cmd, res.posted_t, res.posted_client_t
+                )
+            if self.cfg.dry_run:
+                self.feedback.append("Dry run simulated the semantic edit; no real property change was made or verified.")
+            elif semantic_verification in {"mismatch", "unverified"}:
+                # Do not let already-streamed dependent commands continue after
+                # a property edit that could not be confirmed from fresh AX state.
+                self.killswitch.trigger(f"semantic property verification {semantic_verification}")
         timing.dispatched_t = res.posted_t if res.posted_t is not None else self.clock.now()
         if moves_focus(cmd):
             self._note_focus_moved()
@@ -1495,6 +1535,12 @@ class Brain:
         status = "ok" if res.error is None else f"error: {res.error}"
         if self.cfg.dry_run and res.events:
             status = "ok, simulated"
+        if semantic_verification == "verified":
+            status += ", property verified"
+        elif semantic_verification == "mismatch":
+            status = "verification failed"
+        elif semantic_verification == "unverified":
+            status += ", property unverified"
         if verdict.action == "confirm":
             status += ", would ask user" if self.cfg.dry_run else ""
         self.confirmed.append(f"{cmd.as_written} ({status})")

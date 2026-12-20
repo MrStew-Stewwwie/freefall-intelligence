@@ -90,3 +90,46 @@ def test_code_fences_and_flush():
     out = parse_all(text)
     assert [c.verb for c in out] == ["click", "press", "done"]
     assert [c.index for c in out] == [0, 1, 2]
+
+
+def test_element_typing_requires_a_recognized_editable_control():
+    elements = {
+        1: {"n": 1, "role": "AXStaticText", "title": "Start time"},
+        2: {"n": 2, "role": "AXTextField", "title": "Start time", "editable": False},
+        3: {"n": 3, "role": "AXTextField", "title": "Start time"},
+        4: {"n": 4, "role": "AXCustomControl", "title": "Start time", "editable": True},
+    }
+    assert isinstance(parse_line('type #1 "4:00 PM"', elements=elements), Rejected)
+    assert isinstance(parse_line('type #2 "4:00 PM"', elements=elements), Rejected)
+    assert isinstance(parse_line('type #3 "4:00 PM"', elements=elements), Command)
+    assert isinstance(parse_line('type #4 "4:00 PM"', elements=elements), Command)
+
+
+def test_semantic_set_resolves_only_a_unique_editable_property():
+    from types import SimpleNamespace
+
+    fields = {
+        1: {"role": "AXTextField", "title": "Start time", "value": "3:00 PM"},
+        2: {"role": "AXTextField", "title": "Event title", "value": "Planning"},
+        3: {"role": "AXStaticText", "title": "Start time"},
+    }
+    table = SimpleNamespace(elements=fields, table="table-1")
+    parsed = parse_line('set "Start time" "4:00 PM"', elements=table)
+    assert isinstance(parsed, Command)
+    assert parsed.verb == "el_type"
+    assert parsed.args["el"] == 1
+    assert parsed.args["text"] == "4:00 PM"
+    assert parsed.args["table"] == "table-1"
+
+
+def test_semantic_set_rejects_ambiguous_or_missing_fields():
+    from types import SimpleNamespace
+
+    ambiguous = {
+        1: {"role": "AXTextField", "title": "Start time"},
+        2: {"role": "AXTextField", "label": "Start time"},
+    }
+    table = SimpleNamespace(elements=ambiguous, table="table-1")
+    assert isinstance(parse_line('set "Start time" "4:00 PM"', elements=table), Rejected)
+    assert isinstance(parse_line('set "End time" "5:00 PM"', elements=table), Rejected)
+    assert isinstance(parse_line('set "Start time" "4:00 PM"'), Rejected)

@@ -24,8 +24,12 @@ public enum ElementReader {
         -> (entries: [ElementEntry<AXNode>], truncated: Bool)
     {
         let (_, found) = AXSearch.collect(of: app, mapping: mapping, limit: limit * 3, maxNodes: 4000)
-        let entries: [ElementEntry<AXNode>] = found.compactMap { node, info in
+        let entries: [ElementEntry<AXNode>] = found.compactMap { node, originalInfo in
             guard let snap = snapshot(node) else { return nil }
+            var info = originalInfo
+            if node.isText {
+                info.editable = node.isSettable(kAXValueAttribute)
+            }
             return ElementEntry(info: info, actionable: actionable.contains(info.role), snapshot: snap, ref: node)
         }
         let (numbered, cut) = ElementOrdering.numbered(entries, limit: limit)

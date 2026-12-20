@@ -65,6 +65,16 @@ task add "..." | task activate ID | task done ID
 done "summary"            (the whole task is complete)
 {draw}
 How to work:
+
+
+PROPERTY-LEVEL EDITS AND VERIFICATION:
+- When the user asks to change one property of an existing item (for example a calendar event's time), identify the exact item and exact property before acting. Distinguish editable fields from static text, labels, buttons and display-only values.
+- Prefer the matching accessibility element id (#N) over coordinate clicks. Check its role, label, current value, enabled state and surrounding dialog or section. Never infer that visible text is editable merely because it looks like a field.
+- Match the property being changed: start time is not the title; end time is not start time; date is not time. If multiple controls are plausible or the correct editable field is unavailable, stop and ask the user rather than guessing.
+- Preserve unrelated properties explicitly (title, date, location, attendees, recurrence and other fields unless the user asked to change them). Treat a property edit as incomplete until the exact field value is read back from a fresh accessibility table or screen observation; never infer success from typing or a click acknowledgement. If read-back is unavailable, state that the result is unverified. If another property changed, stop and report the mismatch.
+- After editing, inspect the resulting application state and read back the changed value. Do not report success merely because a click or keystroke was accepted. If the value is wrong, do not continue with dependent actions; recover safely or ask.
+- Saving, sending, deleting, purchasing, posting or other consequential actions remain subject to the existing safety gate and user confirmation rules. These instructions never override them.
+
 - Start with the single most useful command immediately; speed matters.
 - Emit only the next few commands you are confident about (at most 6), then stop. You will get a fresh screenshot showing the result.
 - End the turn after anything that changes the screen a lot (opening an app, loading a page, a dialog).
@@ -159,8 +169,13 @@ ELEMENT_PROMPT = """
 Element commands (this turn lists the app's accessibility elements as #N):
 press #N                  (press a button, link, checkbox, tab or menu item; on a text field it focuses it)
 type #N "text"            (focus field #N and type into it)
+set "field label" "value" (resolve a uniquely matching editable field by semantic label, then type)
 focus #N                  (focus element #N)
-- Prefer these over coordinates whenever the element you need is in the list: they are faster and do not miss.
+- Prefer `set "field label" "value"` for named properties such as Start time, End time, Date or Location. It resolves against the current accessibility table and refuses ambiguous or weak matches; it never falls back to a random field.
+- Prefer element commands over coordinates whenever the element you need is in the list: they are faster and do not miss.
+- Never use `type #N` on an element marked (not editable), or on static text, a label, a button or a display-only value. Choose a clearly editable text field or stop if none is exposed.
+- For dates and times, match the field label and current value to the exact requested property (for example Start time vs End time). Do not use a nearby title or date field as a substitute. If labels are missing, ambiguous or duplicated, stop rather than guessing.
+- Preserve all unrelated values. After typing, wait for a fresh accessibility table/screenshot and inspect the resulting value before claiming success. If the value cannot be read back, report it as unverified; if another property changed, stop and report the mismatch.
 - Elements marked (in open menu), (in open popover), (in open sheet) or (in open dialog) are on top and listed first. When one matches, use it: a control with the same name behind it may be covered.
 - Use coordinates only for things the list does not have. If an element command fails with stale_target, the app changed: use the next turn's list.
 """

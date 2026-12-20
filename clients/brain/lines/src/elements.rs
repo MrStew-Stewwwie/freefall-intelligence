@@ -141,6 +141,9 @@ impl ElementTable {
             if el.get("enabled") == Some(&Value::Bool(false)) {
                 line += " (disabled)";
             }
+            if el.get("editable") == Some(&Value::Bool(false)) {
+                line += " (not editable)";
+            }
             if let Some(layer) = el.get("layer").and_then(Value::as_str)
                 && !layer.is_empty()
             {
@@ -227,6 +230,9 @@ pub fn parse_table(data: &Map<String, Value>) -> Result<ElementTable, &'static s
         }
         if e.get("enabled") == Some(&Value::Bool(false)) {
             el.insert("enabled".into(), Value::Bool(false));
+        }
+        if let Some(Value::Bool(editable)) = e.get("editable") {
+            el.insert("editable".into(), Value::Bool(*editable));
         }
         if let Some(Value::String(layer)) = e.get("layer")
             && LAYERS.contains(&layer.as_str())
