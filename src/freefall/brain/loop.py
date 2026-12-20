@@ -656,7 +656,7 @@ class Brain:
             self.feedback.append(f'No fresh screen change followed the edit to "{target}"; the value is unverified.')
             return "unverified"
         table = await self.elements.wait_for(changed.seq, changed.width, changed.height, timeout=0.5)
-        if table is None:
+        if table is None or table.frame_seq < changed.seq:
             self.feedback.append(f'No fresh accessibility values were available to verify "{target}".')
             return "unverified"
         from .verification import rank_targets, unique_best_target, verify_property
