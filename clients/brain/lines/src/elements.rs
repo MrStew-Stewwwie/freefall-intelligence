@@ -141,6 +141,9 @@ impl ElementTable {
             if el.get("enabled") == Some(&Value::Bool(false)) {
                 line += " (disabled)";
             }
+            if el.get("editable") == Some(&Value::Bool(false)) {
+                line += " (not editable)";
+            }
             if let Some(layer) = el.get("layer").and_then(Value::as_str)
                 && !layer.is_empty()
             {
