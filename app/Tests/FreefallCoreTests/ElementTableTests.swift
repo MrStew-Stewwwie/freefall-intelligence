@@ -90,9 +90,10 @@ import Testing
         let c = try w.payload(CommandsEvent.self).cmds[0]
         #expect(c.element == WireCommand.ElementRef(table: "e4", n: 3))
         let msg = AXElements(table: "e1", frameSeq: 9, frame: [872, 576],
-                             elements: [AXElementInfo(role: "AXButton", title: "Search", x: 1, y: 2, w: 3, h: 4, n: 1)])
+                             elements: [AXElementInfo(role: "AXButton", title: "Search", x: 1, y: 2, w: 3, h: 4, n: 1),
+                                        AXElementInfo(role: "AXTextField", title: "Start time", x: 5, y: 6, w: 7, h: 8, n: 2, editable: false)])
         let json = try Envelope(type: EventType.axElements, ts: 0, data: JSONValue.from(msg)).encoded()
-        #expect(json.contains(#""n":1"#) && json.contains(#""frame_seq":9"#) && !json.contains("enabled") && !json.contains("unchanged"))
+        #expect(json.contains(#""n":1"#) && json.contains(#""frame_seq":9"#) && json.contains(#""editable":false"#) && !json.contains("enabled") && !json.contains("unchanged"))
         #expect(Freefall.capabilities.contains("ax.elements"))
     }
 }
