@@ -71,10 +71,10 @@ def mac_release(tmp_path):
     (app / "MacOS").mkdir(parents=True)
     (app / "Info.plist").write_bytes(
         plistlib.dumps(
-            {"CFBundleIdentifier": "test.freefall.fake", "CFBundleExecutable": "Freefall Intelligence", "CFBundleVersion": "9.9"}
+            {"CFBundleIdentifier": "test.freefall.fake", "CFBundleExecutable": "Freefall", "CFBundleVersion": "9.9"}
         )
     )
-    exe = app / "MacOS" / "Freefall Intelligence"
+    exe = app / "MacOS" / "Freefall"
     exe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     exe.chmod(0o755)
     release = tmp_path / "release"
@@ -148,7 +148,7 @@ def test_good_hash_installs_the_app(tmp_path, mac_release):
     assert r.returncode == 0, r.stdout + r.stderr
     plist = dest / "Freefall Intelligence.app" / "Contents" / "Info.plist"
     assert plistlib.loads(plist.read_bytes())["CFBundleVersion"] == "9.9"
-    assert os.access(dest / "Freefall Intelligence.app" / "Contents" / "MacOS" / "Freefall Intelligence", os.X_OK)
+    assert os.access(dest / "Freefall Intelligence.app" / "Contents" / "MacOS" / "Freefall", os.X_OK)
     assert "Checksum OK" in r.stdout
     assert not (dest / ".Freefall Intelligence.app.installing").exists()
     assert not mounted(tmp_path) and not leftovers(tmp_path)
