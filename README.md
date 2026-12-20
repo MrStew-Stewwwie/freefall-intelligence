@@ -26,10 +26,6 @@ Freefall Intelligence is a voice and screen agent for Mac, Windows and Linux (Wi
 
 This fork retains the upstream installer and build pipeline. The native macOS app targets macOS 14+ on Apple silicon; Windows and Linux clients remain preview builds. Downloadable packages will appear on this repository’s [releases page](https://github.com/MrStew-Stewwwie/freefall-intelligence/releases) when a release has been built and published.
 
-<p>
-  <a href="https://github.com/MrStew-Stewwwie/freefall-intelligence/releases/latest/download/Freefall-macOS.dmg"><img src="https://img.shields.io/badge/Download-Freefall%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download Freefall for macOS (DMG)"></a>
-</p>
-
 <p align="center">
   <sub>Special thanks to</sub><br>
   <a href="https://looot.ai/?utm_source=freefall&utm_medium=readme&utm_campaign=sponsor&utm_content=readme-top">
@@ -76,7 +72,7 @@ Steps for the agent:
 ```bash
 git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && scripts/install.sh --open      # checks the SHA-256, installs Freefall Intelligence.app, opens it
 # or, from source:
-git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall && make app && open "app/build/Freefall Intelligence.app"
+git clone https://github.com/MrStew-Stewwwie/freefall-intelligence && cd freefall-intelligence && make app && open "app/build/Freefall Intelligence.app"
 ```
 
 Steps for you, in the Freefall Intelligence window that opens:
