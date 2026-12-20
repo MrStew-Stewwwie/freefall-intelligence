@@ -49,7 +49,7 @@ brain-only:
 	scripts/install.sh --brain
 
 open:
-	open app/build/Freefall Intelligence.app
+	open "app/build/Freefall Intelligence.app"
 
 $(PY):
 	scripts/install.sh --brain
