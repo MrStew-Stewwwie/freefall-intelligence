@@ -180,8 +180,8 @@ def parse_table(data: dict) -> ElementTable:
                 el[k] = v
         if e.get("enabled") is False:
             el["enabled"] = False
-        if e.get("editable") is False:
-            el["editable"] = False
+        if isinstance(e.get("editable"), bool):
+            el["editable"] = e["editable"]
         if e.get("layer") in LAYERS:
             el["layer"] = e["layer"]
         out[n] = el
