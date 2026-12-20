@@ -56,14 +56,9 @@ make app                      # Python brain in .venv + Freefall Intelligence.ap
 make open                     # launch the app
 ```
 
-**First open of the DMG.** Freefall Intelligence is not signed with an Apple Developer ID yet, so macOS blocks the first open:
+**First launch.** The current repository provides a source installer; a packaged DMG has not yet been published. The source installer builds a local app signed with a stable local identity. macOS may ask you to grant permissions to Freefall Intelligence on first launch.
 
-1. Drag Freefall Intelligence to Applications and open it once. macOS says it cannot check it.
-2. Open System Settings > Privacy & Security and click **Open Anyway** (on macOS 14 you can instead right-click the app and choose **Open**).
-
-For a source build, macOS may show an unidentified-developer warning. Review the build provenance and use the macOS security controls before opening it.
-
-Freefall Intelligence starts its own brain. Before you pick anything, **See it work first** on the first page runs "scroll down" as a dry run: no model, no key, no permission; nothing is captured and nothing leaves your Mac. Onboarding then asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Freefall plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
+Freefall Intelligence starts its own brain. Before you pick anything, **See it work first** on the first page runs "scroll down" as a dry run: no model, no key, no permission; nothing is captured and nothing leaves your Mac. Onboarding then asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Freefall Intelligence plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
 
 ### Install with an AI agent
 
@@ -176,7 +171,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"            # add ,voice for the microphone: ".[dev,voice]"
 ```
 
-For the command line only, grant Screen Recording, Accessibility and Input Monitoring to the terminal you run it from (the Mac app needs them on Freefall itself), then check your setup. `doctor` shows the terminal's permissions and Freefall Intelligence.app's own, which API keys it can see (names only, never values), the selected model and whether its key is available (here, and in the app), and which models answer, then lists what to fix in plain words, with the exact System Settings page to open:
+For the command line only, grant Screen Recording, Accessibility and Input Monitoring to the terminal you run it from (the Mac app needs them on Freefall Intelligence itself), then check your setup. `doctor` shows the terminal's permissions and Freefall Intelligence.app's own, which API keys it can see (names only, never values), the selected model and whether its key is available (here, and in the app), and which models answer, then lists what to fix in plain words, with the exact System Settings page to open:
 
 ```bash
 freefall doctor
@@ -259,7 +254,7 @@ Live mode is a preview. Results with real models are still being measured, and t
 Freefall for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the Freefall brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
 
 ```bash
-make app                             # .venv brain + app/build/Freefall Intelligence.app, ad-hoc signed
+make app                             # .venv brain + app/build/Freefall Intelligence.app, stable local signature
 make app-debug                       # same with a faster debug build
 ```
 
