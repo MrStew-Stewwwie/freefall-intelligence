@@ -22,8 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/walidboulanouar/freefall.git /tmp/freefall-upstream
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/one-time-upstream-import.yml' /tmp/freefall-upstream/ ./
-          rm -f .github/workflows/one-time-upstream-import.yml
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' /tmp/freefall-upstream/ ./
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
