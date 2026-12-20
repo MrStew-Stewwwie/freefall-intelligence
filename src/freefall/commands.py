@@ -436,7 +436,9 @@ def parse_line(
         if el.get("editable") is False:
             return bad(f'field "{target}" is not editable')
         line = f"type #{n} {quote(value)}"
-        return Command("el_type", {"el": n, "element": el, "table": elements.table, "text": value}, line, index, source=raw)
+        return Command("el_type", {"el": n, "element": el, "table": elements.table, "text": value,
+                              "semantic_target": target, "semantic_property": target,
+                              "expected_value": value}, line, index, source=raw)
 
     if verb == "point" and re.match(_NUM, rest):
         # Guide mode: show a place (the pointer overlay flies there with a label).
