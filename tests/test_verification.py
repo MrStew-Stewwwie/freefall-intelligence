@@ -68,3 +68,18 @@ def test_desired_property_is_an_immutable_description():
     plan = DesiredProperty("weekly review", "start time", "4:00 PM", ("title", "attendees"))
     assert plan.expected_value == "4:00 PM"
     assert plan.preserve == ("title", "attendees")
+
+
+def test_element_table_retains_noneditable_metadata():
+    from freefall.elements import parse_table
+
+    table = parse_table({
+        "table": "t1",
+        "frame_seq": 1,
+        "frame": [100, 100],
+        "elements": [
+            {"n": 1, "role": "AXTextField", "title": "Start time", "x": 1, "y": 1, "w": 20, "h": 10, "editable": False}
+        ],
+    })
+    assert table.get(1)["editable"] is False
+    assert "(not editable)" in table.lines()[0]
