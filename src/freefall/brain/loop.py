@@ -1470,7 +1470,9 @@ class Brain:
             return
         semantic_verification = None
         if res.error is None and isinstance(cmd.args.get("semantic_target"), str):
-            semantic_verification = await self._verify_semantic_edit(cmd, res.posted_t, res.posted_client_t)
+            semantic_verification = "unverified" if self.cfg.dry_run else await self._verify_semantic_edit(cmd, res.posted_t, res.posted_client_t)
+            if self.cfg.dry_run:
+                self.feedback.append("Dry run simulated the semantic edit; no real property change was made or verified.")
         if verdict.fast and res.error and res.error.startswith(AX_FOCUS_FAILED):
             # The fast path assumed AX focus. The field refused it, and the
             # client did not fall back to a click or keys at the element's
@@ -1522,14 +1524,14 @@ class Brain:
                 self._seq_at_mutation = seq0
                 self._last_posted_client_t = res.posted_client_t
         status = "ok" if res.error is None else f"error: {res.error}"
+        if self.cfg.dry_run and res.events:
+            status = "ok, simulated"
         if semantic_verification == "verified":
             status += ", property verified"
         elif semantic_verification == "mismatch":
             status = "verification failed"
         elif semantic_verification == "unverified":
             status += ", property unverified"
-        if self.cfg.dry_run and res.events:
-            status = "ok, simulated"
         if verdict.action == "confirm":
             status += ", would ask user" if self.cfg.dry_run else ""
         self.confirmed.append(f"{cmd.as_written} ({status})")
