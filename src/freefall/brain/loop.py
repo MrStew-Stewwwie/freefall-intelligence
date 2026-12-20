@@ -1468,11 +1468,6 @@ class Brain:
         if res.error == STOPPED_BEFORE_SEND:
             self._skip_stopped(cmd, timing, held)  # the sink saw the stop before it posted
             return
-        semantic_verification = None
-        if res.error is None and isinstance(cmd.args.get("semantic_target"), str):
-            semantic_verification = "unverified" if self.cfg.dry_run else await self._verify_semantic_edit(cmd, res.posted_t, res.posted_client_t)
-            if self.cfg.dry_run:
-                self.feedback.append("Dry run simulated the semantic edit; no real property change was made or verified.")
         if verdict.fast and res.error and res.error.startswith(AX_FOCUS_FAILED):
             # The fast path assumed AX focus. The field refused it, and the
             # client did not fall back to a click or keys at the element's
@@ -1504,6 +1499,11 @@ class Brain:
                 if res.error == STOPPED_BEFORE_SEND:
                     self._skip_stopped(cmd, timing, held)
                     return
+        semantic_verification = None
+        if res.error is None and isinstance(cmd.args.get("semantic_target"), str):
+            semantic_verification = "unverified" if self.cfg.dry_run else await self._verify_semantic_edit(cmd, res.posted_t, res.posted_client_t)
+            if self.cfg.dry_run:
+                self.feedback.append("Dry run simulated the semantic edit; no real property change was made or verified.")
         timing.dispatched_t = res.posted_t if res.posted_t is not None else self.clock.now()
         if moves_focus(cmd):
             self._note_focus_moved()
